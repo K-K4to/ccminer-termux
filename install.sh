@@ -35,14 +35,14 @@ main() {
   if [ -f config.json ]; then
     echo "[4/4] Keeping existing config.json"
   else
-    echo "[4/4] Creating config.json (worker: $WORKER, threads: $(nproc))"
+    echo "[4/4] Creating config.json (worker: $WORKER, threads: $(nproc --all))"
     cat > config.json <<EOF
 {
   "url": "$POOL",
   "user": "$WALLET.$WORKER",
   "pass": "x",
   "algo": "verus",
-  "threads": $(nproc),
+  "threads": $(nproc --all),
   "cpu-priority": 5,
   "retry-pause": 5,
   "api-bind": "127.0.0.1:4068",
