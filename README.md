@@ -30,13 +30,13 @@ curl -fsSL https://raw.githubusercontent.com/K-K4to/ccminer-termux/main/install.
 |---|---|---|
 | `WALLET_ADDRESS` | No | Maintainer's address (see note) |
 | `WORKER_NAME` | No | Your device model |
-| `POOL_URL` | No | `stratum+tcp://ap.vipor.net:5040` |
+| `POOL_URL` | No | `sg.vipor.net:5040`, failing over to `cn.vipor.net:5040` |
 
 > **Note:** If you omit `WALLET_ADDRESS`, you will mine to the maintainer's address as a donation. Thank you! To receive the rewards yourself, pass your own Verus address.
 
 To set only a worker name and keep the default address, pass an empty string: `bash -s "" myphone`
 
-Pick a pool server close to you for lower latency. Threads are set to the number of CPU cores automatically.
+Pick a pool server close to you for lower latency. Without `POOL_URL`, the miner uses Vipor Singapore and switches to Vipor Hong Kong after 3 failed connection attempts. Threads are set to the number of CPU cores automatically.
 
 ## Start / Stop
 

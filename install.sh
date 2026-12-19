@@ -7,6 +7,7 @@
 #   curl -fsSL https://raw.githubusercontent.com/K-K4to/ccminer-termux/main/install.sh | bash
 #
 # If WALLET_ADDRESS is omitted, the maintainer's address is used (donation).
+# If POOL_URL is omitted, Vipor Singapore is used, with Vipor Hong Kong as failover.
 
 main() {
   set -e
@@ -14,7 +15,9 @@ main() {
   local DIR="$HOME/ccminer"
   local WALLET="${1:-RJnBaNMXYS6NkYNYhfF47nUz4NqY5Yst1T}"
   local WORKER="${2:-$(getprop ro.product.model 2>/dev/null | tr -cd '[:alnum:]')}"
-  local POOL="${3:-stratum+tcp://ap.vipor.net:5040}"
+  local POOL="$3"
+  local THREADS
+  THREADS="$(nproc --all)"
   WORKER="${WORKER:-termux}"
 
   echo "[1/4] Updating packages..."
@@ -35,15 +38,25 @@ main() {
   if [ -f config.json ]; then
     echo "[4/4] Keeping existing config.json"
   else
-    echo "[4/4] Creating config.json (worker: $WORKER, threads: $(nproc --all))"
+    local POOLS
+    if [ -n "$POOL" ]; then
+      POOLS="    { \"name\": \"custom\", \"url\": \"$POOL\", \"timeout\": 180, \"disabled\": 0 }"
+    else
+      POOLS="    { \"name\": \"vipor-sg\", \"url\": \"stratum+tcp://sg.vipor.net:5040\", \"timeout\": 180, \"disabled\": 0 },
+    { \"name\": \"vipor-cn\", \"url\": \"stratum+tcp://cn.vipor.net:5040\", \"timeout\": 180, \"disabled\": 0 }"
+    fi
+    echo "[4/4] Creating config.json (worker: $WORKER, threads: $THREADS)"
     cat > config.json <<EOF
 {
-  "url": "$POOL",
+  "pools": [
+$POOLS
+  ],
   "user": "$WALLET.$WORKER",
   "pass": "x",
   "algo": "verus",
-  "threads": $(nproc --all),
+  "threads": $THREADS,
   "cpu-priority": 5,
+  "retries": 3,
   "retry-pause": 5,
   "api-bind": "127.0.0.1:4068",
   "no-extranonce": false
